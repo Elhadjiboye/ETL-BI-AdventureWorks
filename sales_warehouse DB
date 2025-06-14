@@ -1,0 +1,225 @@
+--
+-- PostgreSQL database dump
+--
+
+-- Dumped from database version 14.17 (Homebrew)
+-- Dumped by pg_dump version 17.0
+
+-- Started on 2025-06-14 21:24:41 GMT
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+--
+-- TOC entry 4 (class 2615 OID 2200)
+-- Name: public; Type: SCHEMA; Schema: -; Owner: macbookair
+--
+
+CREATE SCHEMA public;
+
+
+ALTER SCHEMA public OWNER TO macbookair;
+
+--
+-- TOC entry 3705 (class 0 OID 0)
+-- Dependencies: 4
+-- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: macbookair
+--
+
+COMMENT ON SCHEMA public IS 'standard public schema';
+
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- TOC entry 213 (class 1259 OID 27956)
+-- Name: dimcustomer; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.dimcustomer (
+    "CustomerKey" integer NOT NULL,
+    "FirstName" text,
+    "LastName" text,
+    "EmailPromotion" integer,
+    customertype character varying
+);
+
+
+ALTER TABLE public.dimcustomer OWNER TO postgres;
+
+--
+-- TOC entry 216 (class 1259 OID 27972)
+-- Name: dimdate; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.dimdate (
+    "OrderDate" date,
+    "DateKey" integer NOT NULL,
+    "FullDate" date,
+    "Year" integer,
+    "Month" integer,
+    "MonthName" text,
+    "Quarter" integer
+);
+
+
+ALTER TABLE public.dimdate OWNER TO postgres;
+
+--
+-- TOC entry 215 (class 1259 OID 27967)
+-- Name: dimgeography; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.dimgeography (
+    "GeographyKey" integer NOT NULL,
+    "City" text,
+    "StateProvince" text,
+    "CountryRegion" text,
+    "PostalCode" text
+);
+
+
+ALTER TABLE public.dimgeography OWNER TO postgres;
+
+--
+-- TOC entry 214 (class 1259 OID 27961)
+-- Name: dimproduct; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.dimproduct (
+    "ProductKey" integer NOT NULL,
+    "ProductName" text,
+    "ProductNumber" text,
+    "ProductCategory" text,
+    "ProductSubcategory" text
+);
+
+
+ALTER TABLE public.dimproduct OWNER TO postgres;
+
+--
+-- TOC entry 217 (class 1259 OID 27977)
+-- Name: factcustomsales; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.factcustomsales (
+    "CustomerKey" integer NOT NULL,
+    "ProductKey" integer NOT NULL,
+    "DateKey" integer NOT NULL,
+    "GeographyKey" integer NOT NULL,
+    "OrderQuantity" smallint NOT NULL,
+    "SalesAmount" double precision,
+    "UnitPrice" double precision
+);
+
+
+ALTER TABLE public.factcustomsales OWNER TO postgres;
+
+--
+-- TOC entry 3548 (class 2606 OID 27981)
+-- Name: dimcustomer pk_dimcustomer; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dimcustomer
+    ADD CONSTRAINT pk_dimcustomer PRIMARY KEY ("CustomerKey");
+
+
+--
+-- TOC entry 3554 (class 2606 OID 27985)
+-- Name: dimdate pk_dimdate; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dimdate
+    ADD CONSTRAINT pk_dimdate PRIMARY KEY ("DateKey");
+
+
+--
+-- TOC entry 3552 (class 2606 OID 27987)
+-- Name: dimgeography pk_dimgeography; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dimgeography
+    ADD CONSTRAINT pk_dimgeography PRIMARY KEY ("GeographyKey");
+
+
+--
+-- TOC entry 3550 (class 2606 OID 27983)
+-- Name: dimproduct pk_dimproduct; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.dimproduct
+    ADD CONSTRAINT pk_dimproduct PRIMARY KEY ("ProductKey");
+
+
+--
+-- TOC entry 3556 (class 2606 OID 27994)
+-- Name: factcustomsales pk_factcustomsales; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.factcustomsales
+    ADD CONSTRAINT pk_factcustomsales PRIMARY KEY ("CustomerKey", "ProductKey", "DateKey", "GeographyKey", "OrderQuantity");
+
+
+--
+-- TOC entry 3557 (class 2606 OID 27995)
+-- Name: factcustomsales fk_factcustomsales_customer; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.factcustomsales
+    ADD CONSTRAINT fk_factcustomsales_customer FOREIGN KEY ("CustomerKey") REFERENCES public.dimcustomer("CustomerKey");
+
+
+--
+-- TOC entry 3558 (class 2606 OID 28005)
+-- Name: factcustomsales fk_factcustomsales_date; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.factcustomsales
+    ADD CONSTRAINT fk_factcustomsales_date FOREIGN KEY ("DateKey") REFERENCES public.dimdate("DateKey");
+
+
+--
+-- TOC entry 3559 (class 2606 OID 28010)
+-- Name: factcustomsales fk_factcustomsales_geography; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.factcustomsales
+    ADD CONSTRAINT fk_factcustomsales_geography FOREIGN KEY ("GeographyKey") REFERENCES public.dimgeography("GeographyKey");
+
+
+--
+-- TOC entry 3560 (class 2606 OID 28000)
+-- Name: factcustomsales fk_factcustomsales_product; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.factcustomsales
+    ADD CONSTRAINT fk_factcustomsales_product FOREIGN KEY ("ProductKey") REFERENCES public.dimproduct("ProductKey");
+
+
+--
+-- TOC entry 3706 (class 0 OID 0)
+-- Dependencies: 4
+-- Name: SCHEMA public; Type: ACL; Schema: -; Owner: macbookair
+--
+
+REVOKE USAGE ON SCHEMA public FROM PUBLIC;
+GRANT ALL ON SCHEMA public TO PUBLIC;
+
+
+-- Completed on 2025-06-14 21:24:41 GMT
+
+--
+-- PostgreSQL database dump complete
+--
+
